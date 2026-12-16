@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>試養 7 天 封閉測試招募</title>
+<meta property="og:title" content="試養 7 天 封閉測試招募">
+<meta property="og:description" content="領養之前，先和收容所的狗狗一起生活 7 天。上架前搶先體驗！">
+<meta property="og:image" content="https://lai2570.github.io/trial7/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#fff6e5; --ink:#3a2c26; --muted:#7a6a5a; --line:#e2d3bb; --accent:#e0703a; --shadow:#e8d5b5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; line-height:1.7; }
+  main { max-width:460px; margin:0 auto; padding:44px 22px 32px; text-align:center; }
+  .icon { width:104px; height:104px; image-rendering:pixelated; border:3px solid var(--ink);
+          box-shadow:5px 5px 0 var(--shadow); }
+  .kicker { margin:26px 0 8px; font-size:.8em; letter-spacing:.32em; color:var(--muted); }
+  h1 { margin:0; font-size:2.05em; line-height:1.35; font-weight:900; }
+  .sub { color:var(--muted); margin:14px 0 0; }
+  .shot { width:100%; margin-top:26px; image-rendering:pixelated; border:3px solid var(--ink);
+          box-shadow:5px 5px 0 var(--shadow); display:block; }
+  .why { margin:28px 0 0; padding:14px 16px; border:2px dashed var(--accent); text-align:left; font-size:.92em; }
+  .why b { color:var(--accent); }
+  .ios { margin:14px 0 0; font-size:.9em; color:var(--muted); }
+  .ios a { color:var(--accent); }
+  form, .done { text-align:left; margin-top:30px; }
+  label.field { display:block; font-weight:700; margin-bottom:8px; }
+  input[type=email] { width:100%; font-size:1.1em; padding:14px 16px; border:3px solid var(--ink);
+         background:#fff; color:var(--ink); border-radius:0; }
+  input[type=email]:focus { outline:none; border-color:var(--accent); }
+  .check { display:flex; gap:12px; align-items:flex-start; margin-top:18px; color:#5a4a3a; font-size:.95em; }
+  .check input { width:22px; height:22px; flex:none; margin-top:3px; accent-color:var(--accent); }
+  button { width:100%; margin-top:26px; padding:15px; font-size:1.1em; font-weight:700; border:3px solid var(--ink);
+           background:var(--accent); color:#fff; cursor:pointer; box-shadow:5px 5px 0 var(--shadow); border-radius:0; }
+  button:disabled { opacity:.4; cursor:default; }
+  .err { color:#b3261e; margin-top:12px; min-height:1.5em; font-size:.92em; }
+  .done { display:none; text-align:center; }
+  .done .tick { font-size:3em; line-height:1; color:var(--accent); }
+  .done h2 { font-size:1.8em; margin:12px 0; }
+  .done p { color:var(--muted); }
+  footer { max-width:460px; margin:24px auto 0; padding:20px 22px 40px; border-top:1px solid var(--line);
+           text-align:center; font-size:.88em; color:var(--muted); }
+  footer a { color:var(--muted); margin:0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.png" alt="試養 7 天">
+  <p class="kicker">ANDROID 封閉測試</p>
+  <h1>領養之前，<br>先一起生活 7 天。</h1>
+  <p class="sub">在手機裡和收容所的真實狗狗試養一週：<br>早上散步、半夜吠叫、突然的醫藥費。<br>看看你的生活準備好了沒有。</p>
+
+  <img class="shot" src="room.png" alt="試養 7 天的遊戲畫面：狗狗在房間裡">
+
+  <div class="why">
+    Google 規定新 App 要先有 <b>12 位測試者連續 14 天</b>，才能正式上架。<br>
+    留下你的 Google Play 帳號，測試開始時我們會把連結寄給你。
+  </div>
+  <p class="ios">用 iPhone？可以直接玩 <a href="https://lai2570.github.io/trial7-download/">網頁版</a>。</p>
+
+  <form id="f" novalidate>
+    <label class="field" for="email">Google Play 帳號 Email</label>
+    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" required>
+
+    <label class="check"><input type="checkbox" id="c1">
+      <span>我已滿 18 歲、有 Android 手機，收到邀請後願意安裝並加入測試至少 14 天。</span></label>
+    <label class="check"><input type="checkbox" id="c2">
+      <span>我同意「試養 7 天」用這個 Email 寄測試邀請和通知，正式上架後就刪除。</span></label>
+
+    <button id="go" type="submit" disabled>報名測試</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <div class="done" id="done">
+    <div class="tick">✓</div>
+    <h2>報名完成！</h2>
+    <p>測試開始時，我們會把 Google Play 測試連結寄到你的信箱。<br>
+       加入後請保持安裝 14 天，謝謝你幫忙上架！</p>
+  </div>
+</main>
+
+<footer>
+  <a href="privacy.html">隱私權政策</a>
+  <a href="mailto:r10224214@ntu.edu.tw?subject=試養 7 天">聯絡我們</a>
+  <div style="margin-top:10px">© 2026 試養 7 天</div>
+</footer>
+
+<script>
+  // 報名名單存在 Firebase Firestore 的 trial7_testers（和兔兔農場同一個專案、名單分開；規則只允許新增、不能讀改刪）
+  const PROJECT = "bunnyfarm-68684", KEY = "AIzaSyAM8SzSmIDOoUrb4SHOHDM2fjpbEfQ67Zk";
+  const $ = id => document.getElementById(id);
+  const okEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v.length <= 100;
+  const refresh = () => { $("go").disabled = !(okEmail($("email").value.trim()) && $("c1").checked && $("c2").checked); };
+  ["email", "c1", "c2"].forEach(id => $(id).addEventListener("input", refresh));
+  ["c1", "c2"].forEach(id => $(id).addEventListener("change", refresh));
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("email").value.trim().toLowerCase();
+    if (!okEmail(email)) return;
+    $("go").disabled = true; $("err").textContent = "";
+    try {
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/trial7_testers?key=${KEY}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: { email: { stringValue: email }, agreed: { booleanValue: true } } })
+      });
+      if (!r.ok) throw new Error(r.status);
+      $("f").style.display = "none"; $("done").style.display = "block";
+    } catch (_) {
+      $("err").innerHTML = '送出失敗，請稍後再試，或寄信到 <a href="mailto:r10224214@ntu.edu.tw?subject=試養 7 天測試報名">r10224214@ntu.edu.tw</a>';
+      refresh();
+    }
+  });
+</script>
+</body>
+</html>
