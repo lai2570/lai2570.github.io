@@ -37,6 +37,13 @@
   .done { display:none; text-align:center; margin-top:44px; }
   .done .tick { font-size:3em; line-height:1; color:var(--accent); }
   .done h2 { font-size:1.8em; margin:12px 0; }
+  .inapp { display:none; margin-bottom:22px; padding:14px 16px; background:#fff; border:2px solid var(--accent); border-radius:14px; font-size:.95em; }
+  .steps { list-style:none; margin:24px 0 0; padding:0; text-align:left; }
+  .steps li { padding:16px; margin-bottom:12px; background:#fffdf6; border:2px solid var(--line); border-radius:16px; }
+  .steps b { display:block; font-size:1.1em; }
+  .steps p { margin:2px 0 10px; font-size:.92em; color:var(--muted); }
+  .steps a { display:block; margin-top:8px; padding:13px; text-align:center; text-decoration:none; font-weight:700;
+             border-radius:999px; background:var(--ink); color:#fff6e0; }
   footer { max-width:460px; margin:16px auto 0; padding:20px 22px 40px; border-top:1px solid var(--line);
            text-align:center; font-size:.88em; color:var(--muted); }
   footer a { color:var(--muted); margin:0 8px; }
@@ -44,6 +51,7 @@
 </head>
 <body>
 <main>
+  <div class="inapp" id="inapp">你正在用 App 內建的瀏覽器，等一下可能無法登入 Google。請先按右上角的 <b>⋯</b>，選「<b>在瀏覽器開啟</b>」，再繼續。</div>
   <form id="f" novalidate>
     <fieldset>
       <legend>想測試哪一個？（可以都選）</legend>
@@ -71,7 +79,9 @@
     <div class="tick">✓</div>
     <h2>報名完成！</h2>
     <p>你報名的是：<b id="picked"></b></p>
-    <p>測試開始時，我們會把 Google Play 測試連結寄到你的信箱。加入後請保持安裝 14 天，謝謝你！</p>
+    <p id="wait"></p>
+    <ol class="steps" id="steps"></ol>
+    <p id="keep">裝好後，請 <b>14 天內先不要退出測試或刪掉 App</b>，我們才能正式上架。謝謝你！</p>
   </div>
 </main>
 
@@ -83,10 +93,33 @@
 <script>
   // 名單存在 Google 表單：action 是 .../formResponse，email / apps 是題目的 entry.數字；選項文字要和表單一字不差
   const FORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSd2uRNeoGBxRZHi_TfY0yjtfYv8gchb4pqsCrUYiwUO0TkdRw/formResponse", email: "entry.1739975286", apps: "entry.1855001459" };
+  // open：那個 App 的封閉測試通過 Google 審查、連結能用了才改成 true；還沒開放的只會說「開始時寄信通知」。?preview 可以先看全部開放的樣子
+  const GROUP = "https://groups.google.com/g/lai2570-app-testers/about";
+  const PLAY = {
+    "兔兔農場": { id: "com.lai.bunnyfarm", key: "bunny", open: false },
+    "遇見牠之前": { id: "com.lai.trialdog", key: "dog", open: false },
+  };
   const $ = id => document.getElementById(id);
   const okEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v.length <= 100;
   const apps = () => [...document.querySelectorAll("[name=app]:checked")].map(x => x.value);
   const refresh = () => { $("go").disabled = !(apps().length && okEmail($("email").value.trim()) && $("c1").checked && $("c2").checked); };
+
+  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  function showDone(names) {
+    const preview = new URLSearchParams(location.search).has("preview");
+    const on = names.filter(n => PLAY[n].open || preview), off = names.filter(n => !on.includes(n));
+    $("picked").textContent = names.join("、");
+    $("wait").textContent = off.length ? `${on.length ? `「${off.join("、")}」的` : ""}測試開始時，我們會把 Google Play 測試連結寄到你的信箱。` : "";
+    $("steps").innerHTML = !on.length ? "" :
+      `<li><b>1. 加入測試群組</b><p>用手機 Google Play 正在用的帳號登入，再按「加入群組」。</p>${link(GROUP, "加入群組")}</li>` +
+      `<li><b>2. 加入測試</b><p>用同一個帳號，按「成為測試人員」。</p>${on.map(n => link(`https://play.google.com/apps/testing/${PLAY[n].id}`, `加入「${n}」測試`)).join("")}</li>` +
+      `<li><b>3. 用 Android 手機下載</b><p>如果顯示找不到，過幾分鐘再試一次。</p>${on.map(n => link(`https://play.google.com/store/apps/details?id=${PLAY[n].id}`, `下載「${n}」`)).join("")}</li>`;
+    $("f").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
+  }
+  // 手機切去 Google Play 再回來，頁面可能重新載入：從網址的 #done= 認出已經報名過
+  const was = Object.keys(PLAY).filter(n => (location.hash.match(/^#done=([a-z,]+)/)?.[1] ?? "").split(",").includes(PLAY[n].key));
+  if (was.length) showDone(was);
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\//.test(navigator.userAgent)) $("inapp").style.display = "block";
 
   // ?app=bunny 或 ?app=dog 會先勾好那一個
   const pre = new URLSearchParams(location.search).get("app");
@@ -105,8 +138,8 @@
       body.append(FORM.email, $("email").value.trim().toLowerCase());
       apps().forEach(a => body.append(FORM.apps, a));
       await fetch(FORM.action, { method: "POST", mode: "no-cors", body });
-      $("picked").textContent = apps().join("、");
-      $("f").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
+      history.replaceState(null, "", "#done=" + apps().map(n => PLAY[n].key).join(","));
+      showDone(apps());
     } catch (_) {
       $("err").innerHTML = '送出失敗，請稍後再試，或寄信到 <a href="mailto:r10224214@ntu.edu.tw?subject=App測試報名">r10224214@ntu.edu.tw</a>';
       refresh();
