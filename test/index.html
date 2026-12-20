@@ -79,7 +79,6 @@
     <div class="tick">✓</div>
     <h2>報名完成！</h2>
     <p>你報名的是：<b id="picked"></b></p>
-    <p id="wait"></p>
     <ol class="steps" id="steps"></ol>
     <p id="keep">裝好後，請 <b>14 天內先不要退出測試或刪掉 App</b>，我們才能正式上架。謝謝你！</p>
   </div>
@@ -93,11 +92,10 @@
 <script>
   // 名單存在 Google 表單：action 是 .../formResponse，email / apps 是題目的 entry.數字；選項文字要和表單一字不差
   const FORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSd2uRNeoGBxRZHi_TfY0yjtfYv8gchb4pqsCrUYiwUO0TkdRw/formResponse", email: "entry.1739975286", apps: "entry.1855001459" };
-  // open：那個 App 的封閉測試通過 Google 審查、連結能用了才改成 true；還沒開放的只會說「開始時寄信通知」。?preview 可以先看全部開放的樣子
   const GROUP = "https://groups.google.com/g/lai2570-app-testers/about";
   const PLAY = {
-    "兔兔農場": { id: "com.lai.bunnyfarm", key: "bunny", open: false },
-    "遇見牠之前": { id: "com.lai.trialdog", key: "dog", open: false },
+    "兔兔農場": { id: "com.lai.bunnyfarm", key: "bunny" },
+    "遇見牠之前": { id: "com.lai.trialdog", key: "dog" },
   };
   const $ = id => document.getElementById(id);
   const okEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v.length <= 100;
@@ -106,14 +104,11 @@
 
   const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
   function showDone(names) {
-    const preview = new URLSearchParams(location.search).has("preview");
-    const on = names.filter(n => PLAY[n].open || preview), off = names.filter(n => !on.includes(n));
     $("picked").textContent = names.join("、");
-    $("wait").textContent = off.length ? `${on.length ? `「${off.join("、")}」的` : ""}測試開始時，我們會把 Google Play 測試連結寄到你的信箱。` : "";
-    $("steps").innerHTML = !on.length ? "" :
+    $("steps").innerHTML =
       `<li><b>1. 加入測試群組</b><p>用手機 Google Play 正在用的帳號登入，再按「加入群組」。</p>${link(GROUP, "加入群組")}</li>` +
-      `<li><b>2. 加入測試</b><p>用同一個帳號，按「成為測試人員」。</p>${on.map(n => link(`https://play.google.com/apps/testing/${PLAY[n].id}`, `加入「${n}」測試`)).join("")}</li>` +
-      `<li><b>3. 用 Android 手機下載</b><p>如果顯示找不到，過幾分鐘再試一次。</p>${on.map(n => link(`https://play.google.com/store/apps/details?id=${PLAY[n].id}`, `下載「${n}」`)).join("")}</li>`;
+      `<li><b>2. 加入測試</b><p>用同一個帳號，按「成為測試人員」。</p>${names.map(n => link(`https://play.google.com/apps/testing/${PLAY[n].id}`, `加入「${n}」測試`)).join("")}</li>` +
+      `<li><b>3. 用 Android 手機下載</b><p>如果顯示找不到，過幾分鐘再試一次。</p>${names.map(n => link(`https://play.google.com/store/apps/details?id=${PLAY[n].id}`, `下載「${n}」`)).join("")}</li>`;
     $("f").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
   }
   // 手機切去 Google Play 再回來，頁面可能重新載入：從網址的 #done= 認出已經報名過
