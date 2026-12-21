@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>兔兔農場 封閉測試招募</title>
+<meta property="og:title" content="兔兔農場 封閉測試招募">
+<meta property="og:description" content="放下手機，兔兔才會去種田。上架前搶先體驗！">
+<meta property="og:image" content="https://lai2570.github.io/bunnyfarm/icon.png">
+<link rel="icon" href="../../bunnyfarm/icon.png?v=6">
+<style>
+  :root { --bg:#fff6e0; --ink:#3b2a2a; --muted:#75604f; --line:#d9c8a8; --accent:#b95a10; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; line-height:1.7; }
+  main { max-width:460px; margin:0 auto; padding:40px 22px 24px; }
+  fieldset { border:0; margin:0; padding:0; min-width:0; }
+  legend, label.field { display:block; font-weight:700; margin-bottom:10px; padding:0; }
+  .app { display:flex; gap:14px; align-items:center; padding:14px; margin-bottom:12px; cursor:pointer;
+         background:#fffdf6; border:2px solid var(--line); border-radius:16px; }
+  .app:has(input:checked) { border-color:var(--accent); background:#fff; }
+  .app img { width:64px; height:64px; flex:none; image-rendering:pixelated; border-radius:14px; }
+  .app span { flex:1; font-size:.92em; color:var(--muted); line-height:1.55; }
+  .app b { display:block; font-size:1.15em; color:var(--ink); }
+  input[type=checkbox] { width:22px; height:22px; flex:none; accent-color:var(--accent); }
+  label.field { margin-top:26px; }
+  input[type=email] { width:100%; font:inherit; font-size:1.1em; padding:13px 16px; border:2px solid var(--line);
+         border-radius:14px; background:#fffdf6; color:var(--ink); }
+  input[type=email]:focus { outline:none; border-color:var(--accent); }
+  .check { display:flex; gap:12px; align-items:flex-start; margin-top:18px; font-size:.95em; }
+  .check input { margin-top:2px; }
+  button { width:100%; margin-top:26px; padding:16px; font:inherit; font-size:1.1em; font-weight:700; border:0;
+           border-radius:999px; background:var(--ink); color:#fff6e0; cursor:pointer; }
+  button:disabled { opacity:.35; cursor:default; }
+  .err { color:#b3261e; margin-top:12px; min-height:1.5em; font-size:.92em; }
+  a { color:var(--accent); }
+  .done { display:none; text-align:center; margin-top:44px; }
+  .done .tick { font-size:3em; line-height:1; color:var(--accent); }
+  .done h2 { font-size:1.8em; margin:12px 0; }
+  .inapp { display:none; margin-bottom:22px; padding:14px 16px; background:#fff; border:2px solid var(--accent); border-radius:14px; font-size:.95em; }
+  .steps { list-style:none; margin:24px 0 0; padding:0; text-align:left; }
+  .steps li { padding:16px; margin-bottom:12px; background:#fffdf6; border:2px solid var(--line); border-radius:16px; }
+  .steps b { display:block; font-size:1.1em; }
+  .steps p { margin:2px 0 10px; font-size:.92em; color:var(--muted); }
+  .steps a { display:block; margin-top:8px; padding:13px; text-align:center; text-decoration:none; font-weight:700;
+             border-radius:999px; background:var(--ink); color:#fff6e0; }
+  footer { max-width:460px; margin:16px auto 0; padding:20px 22px 40px; border-top:1px solid var(--line);
+           text-align:center; font-size:.88em; color:var(--muted); }
+  footer a { color:var(--muted); margin:0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="inapp" id="inapp">你正在用 App 內建的瀏覽器，等一下可能無法登入 Google。請先按右上角的 <b>⋯</b>，選「<b>在瀏覽器開啟</b>」，再繼續。</div>
+  <form id="f" novalidate>
+    <div class="app"><img src="../../bunnyfarm/icon.png?v=6" alt="">
+      <span><b>兔兔農場 封閉測試</b>放下手機，兔兔才會去種田。給想專心、想少滑手機的你。</span></div>
+
+    <label class="field" for="email">Google Play 帳號 Email</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@gmail.com">
+
+    <label class="check"><input type="checkbox" id="c1">
+      <span>我已滿 18 歲</span></label>
+    <label class="check"><input type="checkbox" id="c2">
+      <span>我同意用這個 Email 收到測試邀請和通知。App 正式上架後，Email 就會刪除。</span></label>
+
+    <button id="go" type="submit" disabled>報名測試</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div class="done" id="done" role="status">
+    <div class="tick">✓</div>
+    <h2>報名完成！</h2>
+    <p>你報名的是：<b>兔兔農場</b></p>
+    <ol class="steps" id="steps"></ol>
+    <p>裝好後，請 <b>14 天內先不要退出測試或刪掉 App</b>，我們才能正式上架。謝謝你！</p>
+  </div>
+</main>
+
+<footer>
+  <a href="../privacy.html">報名資料怎麼用</a>
+  <a href="mailto:r10224214@ntu.edu.tw?subject=兔兔農場封閉測試">聯絡我們</a>
+</footer>
+
+<script>
+  // 名單存在 Google 表單：action 是 .../formResponse，email / apps 是題目的 entry.數字；選項文字要和表單一字不差
+  const FORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSd2uRNeoGBxRZHi_TfY0yjtfYv8gchb4pqsCrUYiwUO0TkdRw/formResponse", email: "entry.1739975286", apps: "entry.1855001459" };
+  const GROUP = "https://groups.google.com/g/lai2570-app-testers/about";
+  const APP = { name: "兔兔農場", id: "com.lai.bunnyfarm" };
+  const $ = id => document.getElementById(id);
+  const okEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v.length <= 100;
+  const refresh = () => { $("go").disabled = !(okEmail($("email").value.trim()) && $("c1").checked && $("c2").checked); };
+
+  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  function showDone() {
+    $("steps").innerHTML =
+      `<li><b>1. 加入測試群組</b><p>用手機 Google Play 正在用的帳號登入，再按「加入群組」。</p>${link(GROUP, "加入群組")}</li>` +
+      `<li><b>2. 加入測試</b><p>用同一個帳號，按「成為測試人員」。</p>${link(`https://play.google.com/apps/testing/${APP.id}`, `加入「${APP.name}」測試`)}</li>` +
+      `<li><b>3. 用 Android 手機下載</b><p>如果顯示找不到，過幾分鐘再試一次。</p>${link(`https://play.google.com/store/apps/details?id=${APP.id}`, `下載「${APP.name}」`)}</li>`;
+    $("f").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
+  }
+  // 手機切去 Google Play 再回來，頁面可能重新載入：網址有 #done 就直接顯示步驟
+  if (location.hash === "#done") showDone();
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\//.test(navigator.userAgent)) $("inapp").style.display = "block";
+  $("f").addEventListener("input", refresh);
+  refresh();
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    refresh();
+    if ($("go").disabled) return;
+    $("go").disabled = true; $("err").textContent = "";
+    try {
+      const body = new URLSearchParams();
+      body.append(FORM.email, $("email").value.trim().toLowerCase());
+      body.append(FORM.apps, APP.name);
+      await fetch(FORM.action, { method: "POST", mode: "no-cors", body });
+      history.replaceState(null, "", "#done");
+      showDone();
+    } catch (_) {
+      $("err").innerHTML = '送出失敗，請稍後再試，或寄信到 <a href="mailto:r10224214@ntu.edu.tw?subject=兔兔農場測試報名">r10224214@ntu.edu.tw</a>';
+      refresh();
+    }
+  });
+</script>
+</body>
+</html>
