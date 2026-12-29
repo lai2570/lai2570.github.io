@@ -42,8 +42,20 @@
   .steps li { padding:16px; margin-bottom:12px; background:#fffdf6; border:2px solid var(--line); border-radius:16px; }
   .steps b { display:block; font-size:1.1em; }
   .steps p { margin:2px 0 10px; font-size:.92em; color:var(--muted); }
-  .steps a { display:block; margin-top:8px; padding:13px; text-align:center; text-decoration:none; font-weight:700;
-             border-radius:999px; background:var(--ink); color:#fff6e0; }
+  .steps a, .steps .fin { display:block; width:100%; margin-top:8px; padding:13px; text-align:center; text-decoration:none;
+             font:inherit; font-weight:700; border-radius:999px; background:var(--ink); color:#fff6e0; }
+  .steps .fin { background:var(--accent); }
+  .steps a.ghost { background:transparent; color:var(--muted); border:2px solid var(--line); font-weight:400; padding:9px; }
+  .steps li.next { border-color:var(--accent); background:#fff; }
+  .steps li.s-done { border-color:#3d8a4a; }
+  .steps em { display:inline-block; font-style:normal; font-size:.85em; padding:1px 10px; margin:4px 0 2px;
+              border-radius:999px; background:#efe3c8; color:var(--muted); }
+  .steps em.wip { background:#ffe2c2; color:#8a4300; }
+  .steps em.ok { background:#dcefd9; color:#2c6b36; }
+  .note { font-size:.9em; color:var(--muted); }
+  .again { display:inline-block; margin-top:6px; font-size:.88em; color:var(--muted); background:none; border:0; padding:0;
+           width:auto; text-decoration:underline; cursor:pointer; font-weight:400; }
+  .alldone { display:none; margin:6px 0 14px; padding:14px; border-radius:16px; background:#dcefd9; color:#2c6b36; font-weight:700; }
   footer { max-width:460px; margin:16px auto 0; padding:20px 22px 40px; border-top:1px solid var(--line);
            text-align:center; font-size:.88em; color:var(--muted); }
   footer a { color:var(--muted); margin:0 8px; }
@@ -70,10 +82,14 @@
 
   <div class="done" id="done" role="status">
     <div class="tick">✓</div>
-    <h2>報名完成！</h2>
+    <h2>已收到你的報名！</h2>
+    <p class="note" id="who"></p>
     <p>你報名的是：<b>兔兔農場</b></p>
+    <p class="note">還差下面 3 步才能下載。網頁沒辦法自動確認你在 Google 那邊有沒有完成，每一步做完請回來按「我完成了」。</p>
     <ol class="steps" id="steps"></ol>
+    <div class="alldone" id="alldone">3 步都完成了，謝謝你！</div>
     <p>裝好後，請 <b>14 天內先不要退出測試或刪掉 App</b>，我們才能正式上架。謝謝你！</p>
+    <button type="button" class="again" id="again">用別的 Email 重新報名</button>
   </div>
 </main>
 
@@ -91,16 +107,55 @@
   const okEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v.length <= 100;
   const refresh = () => { $("go").disabled = !(okEmail($("email").value.trim()) && $("c1").checked && $("c2").checked); };
 
-  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  // 報名狀態存在這支手機的瀏覽器裡：重新打開網頁會直接回到步驟，不用重填
+  const KEY = "signup_" + APP.id;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (_) { return null; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} };
+  const STEPS = [
+    { t: "加入測試群組", p: "用手機 Google Play 正在用的帳號登入，再按「加入群組」。", url: GROUP, btn: "加入群組" },
+    { t: "加入測試", p: "用同一個帳號，按「成為測試人員」。", url: `https://play.google.com/apps/testing/${APP.id}`, btn: `加入「${APP.name}」測試` },
+    { t: "用 Android 手機下載", p: "如果顯示找不到，過幾分鐘再試一次。", url: `https://play.google.com/store/apps/details?id=${APP.id}`, btn: `下載「${APP.name}」` },
+  ];
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function renderSteps() {
+    const s = load() || { steps: [] };
+    const st = i => (s.steps || [])[i] || "";
+    const next = STEPS.findIndex((_, i) => st(i) !== "done");
+    $("who").innerHTML = s.email ? `報名的 Email：${esc(s.email)}` : "";
+    $("steps").innerHTML = STEPS.map((x, i) => {
+      const state = st(i);
+      const badge = state === "done" ? '<em class="ok">✓ 已完成</em>' : state === "open" ? '<em class="wip">已打開，還沒完成</em>' : "<em>還沒做</em>";
+      return `<li class="${state ? "s-" + state : ""}${i === next ? " next" : ""}"><b>${i + 1}. ${x.t}</b>${badge}<p>${x.p}</p>` +
+        `<a href="${x.url}" target="_blank" rel="noopener" data-i="${i}"${state === "done" ? ' class="ghost"' : ""}>${state === "done" ? "再打開一次" : x.btn}</a>` +
+        (state === "open" ? `<button type="button" class="fin" data-i="${i}">我完成了</button>` : "") + "</li>";
+    }).join("");
+    $("alldone").style.display = next === -1 ? "block" : "none";
+  }
+  function mark(i, state) {
+    const s = load() || { steps: [] };
+    s.steps = s.steps || [];
+    if (s.steps[i] !== "done" || state === "done") s.steps[i] = state;
+    save(s);
+    renderSteps();
+  }
+  $("steps").addEventListener("click", e => {
+    const a = e.target.closest("a[data-i]");
+    if (a) { const i = +a.dataset.i; setTimeout(() => mark(i, "open"), 0); return; }
+    const b = e.target.closest("button.fin");
+    if (b) mark(+b.dataset.i, "done");
+  });
+  $("again").addEventListener("click", () => {
+    try { localStorage.removeItem(KEY); } catch (_) {}
+    history.replaceState(null, "", location.pathname);
+    $("done").style.display = "none"; $("f").style.display = "block";
+    $("email").value = ""; $("c1").checked = $("c2").checked = false; refresh(); scrollTo(0, 0);
+  });
   function showDone() {
-    $("steps").innerHTML =
-      `<li><b>1. 加入測試群組</b><p>用手機 Google Play 正在用的帳號登入，再按「加入群組」。</p>${link(GROUP, "加入群組")}</li>` +
-      `<li><b>2. 加入測試</b><p>用同一個帳號，按「成為測試人員」。</p>${link(`https://play.google.com/apps/testing/${APP.id}`, `加入「${APP.name}」測試`)}</li>` +
-      `<li><b>3. 用 Android 手機下載</b><p>如果顯示找不到，過幾分鐘再試一次。</p>${link(`https://play.google.com/store/apps/details?id=${APP.id}`, `下載「${APP.name}」`)}</li>`;
+    renderSteps();
     $("f").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
   }
-  // 手機切去 Google Play 再回來，頁面可能重新載入：網址有 #done 就直接顯示步驟
-  if (location.hash === "#done") showDone();
+  // 報名過（這支手機記得）或網址有 #done：直接顯示步驟
+  if (load() || location.hash === "#done") showDone();
   if (/FBAN|FBAV|FB_IAB|Instagram|Line\//.test(navigator.userAgent)) $("inapp").style.display = "block";
   $("f").addEventListener("input", refresh);
   refresh();
@@ -115,6 +170,8 @@
       body.append(FORM.email, $("email").value.trim().toLowerCase());
       body.append(FORM.apps, APP.name);
       await fetch(FORM.action, { method: "POST", mode: "no-cors", body });
+      const prev = load();
+      save({ email: $("email").value.trim().toLowerCase(), steps: prev?.steps || [] });
       history.replaceState(null, "", "#done");
       showDone();
     } catch (_) {
